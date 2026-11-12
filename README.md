@@ -63,7 +63,7 @@ self-healing-data-pipeline/
 │   ├── transform.py         # alias/drift handling, cleaning, temp_f derivation
 │   └── pipeline.py          # orchestrator: ingest→…→load→alert
 ├── run_pipeline.py          # CLI: python run_pipeline.py --day day1|day2
-├── tests/                   # pytest unit tests for validate.py + quarantine.py
+├── tests/                   # pytest unit tests for validate.py, quarantine.py + transform.py
 ├── data/                    # generated demo CSVs (gitignored)
 ├── output/                  # parquet, sqlite, quarantine CSVs, alerts.json (gitignored)
 ├── requirements.txt
@@ -108,11 +108,14 @@ pip install -r requirements.txt   # includes pytest
 python -m pytest tests/ -q
 ```
 
-16 tests cover the validation rules (clean batch, missing/unexpected columns,
+29 tests cover the validation rules (clean batch, missing/unexpected columns,
 bad types, out-of-range values, nulls, invalid categoricals, bad datetimes,
-duplicate rows, multi-reason joining, reason-count collapsing) and quarantine
+duplicate rows, multi-reason joining, reason-count collapsing), quarantine
 persistence (rows + reasons written, header-only file when nothing failed,
-failure_reason column added when missing).
+failure_reason column added when missing), and the self-healing transform
+(alias rename + event logging, both-present keeps canonical, unexpected-column
+drops, type coercion, temp_f derivation, dedupe, timestamp sort, NaN on bad
+numerics, column order, day2-style drift healing end to end).
 
 ## Key design decisions
 
