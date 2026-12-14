@@ -64,7 +64,7 @@ self-healing-data-pipeline/
 │   └── pipeline.py          # orchestrator: ingest→…→load→alert
 ├── run_pipeline.py          # CLI: python run_pipeline.py --day day1|day2
 ├── tests/                   # pytest unit tests for generate_data.py, validate.py,
-│                            #   quarantine.py + transform.py
+│                            #   quarantine.py, transform.py + pipeline.py
 ├── data/                    # generated demo CSVs (gitignored)
 ├── output/                  # parquet, sqlite, quarantine CSVs, alerts.json (gitignored)
 ├── requirements.txt
@@ -109,15 +109,19 @@ pip install -r requirements.txt   # includes pytest
 python -m pytest tests/ -q
 ```
 
-45 tests cover the data generator (seeded determinism, schema-range values,
-exact injected-problem counts for day2, CLI batch writing), the validation rules (clean batch, missing/unexpected columns,
+52 tests cover the data generator (seeded determinism, schema-range values,
+exact injected-problem counts for day2, CLI batch writing), the validation
+rules (clean batch, missing/unexpected columns,
 bad types, out-of-range values, nulls, invalid categoricals, bad datetimes,
 duplicate rows, multi-reason joining, reason-count collapsing), quarantine
 persistence (rows + reasons written, header-only file when nothing failed,
-failure_reason column added when missing), and the self-healing transform
+failure_reason column added when missing), the self-healing transform
 (alias rename + event logging, both-present keeps canonical, unexpected-column
 drops, type coercion, temp_f derivation, dedupe, timestamp sort, NaN on bad
-numerics, column order, day2-style drift healing end to end).
+numerics, column order, day2-style drift healing end to end), and the pipeline
+orchestrator end to end (clean and drifted batches through Parquet/SQLite/
+quarantine/alerts outputs, reconciliation invariant, alerts merge across
+days, rerun replacement, missing-input error).
 
 ## Key design decisions
 
